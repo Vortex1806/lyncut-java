@@ -1,5 +1,5 @@
 # Production stack. Run with:
-#   docker compose -f compose.prod.yaml --env-file .env.production up -d --build
+#   docker compose -f compose.prod.yaml --env-file .env.production up -d
 #
 # compose.yaml stays as the development stack (data stores only, ports on the host,
 # app running via `mvn spring-boot:run`).
@@ -42,7 +42,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 1g
+          memory: 512m
     logging: *logging
 
   redis:
@@ -53,7 +53,7 @@ services:
       - --appendonly
       - "yes"
       - --maxmemory
-      - 384mb
+      - 128mb
       - --maxmemory-policy
       - noeviction
     volumes:
@@ -67,14 +67,13 @@ services:
     deploy:
       resources:
         limits:
-          memory: 512m
+          memory: 192m
     logging: *logging
 
   # There is no separate migrate container: the API runs Flyway on startup, and the
   # worker waits for the API to be healthy before it starts.
   api:
-    build:
-      context: .
+    image: ghcr.io/vortex1806/lyncut-java:${IMAGE_TAG:-latest}
     init: true
     restart: unless-stopped
     environment:
@@ -100,12 +99,11 @@ services:
     deploy:
       resources:
         limits:
-          memory: 768m
+          memory: 640m
     logging: *logging
 
   worker:
-    build:
-      context: .
+    image: ghcr.io/vortex1806/lyncut-java:${IMAGE_TAG:-latest}
     init: true
     restart: unless-stopped
     environment:
@@ -135,20 +133,35 @@ services:
     deploy:
       resources:
         limits:
-          memory: 512m
+          memory: 384m
     logging: *logging
 
-  cloudflared:
-    image: cloudflare/cloudflared:latest
-    command: tunnel --no-autoupdate run
+  # HTTPS in front of the API. Only this container publishes ports (80 and 443); the API,
+  # worker, Postgres and Redis are reachable only inside the compose network.
+  caddy:
+    image: caddy:2-alpine
     restart: unless-stopped
     environment:
-      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN (e.g. lyncut-api.vortexhq.in)}
+      SHORT_DOMAIN: ${SHORT_DOMAIN:?set SHORT_DOMAIN (host for short links, e.g. cut.vortexhq.in)}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data        # certificates: keep this volume or you'll re-request them every deploy
+      - caddy_config:/config
     depends_on:
       api:
         condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 64m
     logging: *logging
 
 volumes:
   postgres_data:
   redis_data:
+  caddy_data:
+  caddy_config:

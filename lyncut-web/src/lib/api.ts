@@ -305,6 +305,9 @@ export async function ping(signal?: AbortSignal): Promise<boolean> {
   }
 }
 
+// Host shown in short links. Falls back to the API host; set NEXT_PUBLIC_SHORT_URL for a nicer one.
+const SHORT_URL = (process.env.NEXT_PUBLIC_SHORT_URL || API_URL).replace(/\/+$/, "");
+
 export function shortUrl(code: string): string {
-  return `${API_URL}/${code}`;
+  return `${SHORT_URL}/${code}`;
 }

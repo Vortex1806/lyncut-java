@@ -152,16 +152,15 @@ cd ../lyncut-web && npm run typecheck && npm run build
 
 ## Deployment
 
-Planned hosts: app on `lyncut.vortexhq.in` (Vercel), API and short links on `go.vortexhq.in` (EC2 behind a
-Cloudflare tunnel). Short links are built from the API's host, so it is also the domain people see when they share.
+Hosts: app on `lyncut.vortexhq.in` (Vercel), API and short links on `lyncut-api.vortexhq.in` (EC2 with an Elastic IP,
+HTTPS by Caddy). Short links are built from the API's host, so it is also the domain people see when they share.
 
-- **API on EC2:** `docker compose -f compose.prod.yaml --env-file .env.production up -d --build`, with
-  `BASE_URL=https://go.vortexhq.in`, `CORS_ORIGINS=https://lyncut.vortexhq.in` and
-  `FRONTEND_URL=https://lyncut.vortexhq.in`. See `lyncut-java/README.md` and `.env.production.example`.
-- **Frontend on Vercel:** Root Directory `lyncut-web`, env var `NEXT_PUBLIC_API_URL=https://go.vortexhq.in`.
+- **API on EC2:** follow [`lyncut-java/deploy/README.md`](lyncut-java/deploy/README.md) (instance, Elastic IP, DNS,
+  `.env.production`, `./scripts/deploy.sh`).
+- **Frontend on Vercel:** Root Directory `lyncut-web`, env var `NEXT_PUBLIC_API_URL=https://lyncut-api.vortexhq.in`.
   See `lyncut-web/README.md`.
-- **Sleeping server:** if the EC2 instance is stopped when idle, the app shows a "waking the server up" banner and
-  retries until the API answers. A short link opened while the box is down shows Cloudflare's error page instead.
+- **Sleeping server:** if the instance is stopped when idle, the app shows a "waking the server up" banner and
+  retries until the API answers. A short link opened while the box is down won't open.
 
 ## Troubleshooting
 

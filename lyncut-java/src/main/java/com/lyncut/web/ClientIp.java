@@ -11,8 +11,8 @@ public final class ClientIp {
     private ClientIp() {}
 
     /**
-     * Equivalent of Express "trust proxy = 1": exactly one trusted proxy hop (Cloudflare
-     * tunnel / reverse proxy) in front of us, so the client is the LAST X-Forwarded-For entry.
+     * Equivalent of Express "trust proxy = 1": exactly one trusted proxy hop (Caddy,
+     * or any single reverse proxy) in front of us, so the client is the LAST X-Forwarded-For entry.
      */
     public static String of(HttpServletRequest request) {
         String forwarded = request.getHeader("X-Forwarded-For");

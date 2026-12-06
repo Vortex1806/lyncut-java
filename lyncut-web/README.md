@@ -54,7 +54,7 @@ Wildcards work, so Vercel preview URLs can be allowed with one pattern. Leave it
 
 1. Push the repo and **Import Project** in Vercel. Set **Root Directory** to `lyncut-web`.
 2. Add one environment variable: `NEXT_PUBLIC_API_URL` = the public HTTPS URL of your API
-   (your Cloudflare tunnel / domain, no trailing slash). It must be HTTPS, or the browser will block
+   (`https://lyncut-api.vortexhq.in`, no trailing slash). It must be HTTPS, or the browser will block
    mixed content from your HTTPS Vercel site.
 3. Deploy. Then put the resulting URL into `CORS_ORIGINS` on the server.
 
@@ -62,9 +62,9 @@ Wildcards work, so Vercel preview URLs can be allowed with one pattern. Leave it
 
 ### Short links
 
-The backend builds short links from its own `BASE_URL` and serves the `/:code` redirects itself, so shared
-links point at your API's domain. The dashboard shows the same address, taken from `NEXT_PUBLIC_API_URL`,
-so keep the two in sync (same host as `BASE_URL`).
+The backend serves the `/:code` redirects itself, so shared links point at your API's domain
+(`https://lyncut-api.vortexhq.in/<code>`). The dashboard shows the same address, taken from `NEXT_PUBLIC_API_URL`,
+so that value must be the public API host.
 
 ## Structure
 

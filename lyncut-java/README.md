@@ -53,19 +53,16 @@ mvn verify      # + integration tests (Testcontainers starts real Postgres 17 an
 
 ## Deploy
 
-Same shape as before (`compose.prod.yaml`: Postgres, Redis, API, worker, Cloudflare tunnel):
+Full EC2 guide (instance, Elastic IP, DNS, HTTPS, first deploy, operating it): [`deploy/README.md`](deploy/README.md).
+In short: `compose.prod.yaml` runs Postgres, Redis, the API, the worker and Caddy (automatic HTTPS), and
+`./scripts/deploy.sh` pulls the prebuilt image (built by GitHub Actions) and starts it on the server.
 
-```bash
-cp .env.production.example .env.production   # fill in secrets
-docker compose -f compose.prod.yaml --env-file .env.production up -d --build
-```
-
-Differences from the Node deployment:
+Notes:
 
 - **No `migrate` container.** The API runs Flyway on startup; the worker has Flyway disabled and waits for the API to be healthy.
-- **More memory.** A JVM needs more than Node: API limit 768 MB, worker 512 MB. Your 2 GB t4g.small is tight with Postgres and Redis on the same box; watch `docker stats` and consider a bigger instance.
-- **Slower start-up.** Health-check start periods are 60 s, and the CI deploy waits up to 120 s for `/readyz`.
-- `scripts/idle-shutdown.sh` now counts the `access method=` lines that `RequestLoggingFilter` writes.
+- **Memory.** The container limits add up to about 2.9 GB (API 768 MB, worker 512 MB, Postgres 1 GB, Redis 512 MB, Caddy 128 MB); real use is lower. Use a 4 GB instance (`t4g.medium`), or a 2 GB one with the swap the bootstrap script adds.
+- **Slow start-up.** Health-check start periods are 60 s.
+- `scripts/idle-shutdown.sh` counts the `access method=` log lines from `RequestLoggingFilter` and also checks the age of the newest visit event, so link clicks count as activity.
 
 ## Behaviour notes
 
