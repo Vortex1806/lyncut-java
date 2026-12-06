@@ -1,0 +1,7 @@
+# Activated with --spring.profiles.active=worker: same codebase, runs the
+# Redis-stream consumer + flusher and only exposes /healthz and /readyz.
+server:
+  port: ${WORKER_PORT:3001}
+
+lyncut:
+  shutdown-drain-ms: 0

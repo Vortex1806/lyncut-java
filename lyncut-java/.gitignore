@@ -1,0 +1,7 @@
+target/
+.env
+.env.production
+.idea/
+.vscode/
+*.iml
+load/results.json

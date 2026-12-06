@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --color-ink: #07070b;
+  --color-panel: #0d0d14;
+  --color-raised: #13131c;
+  --color-line: #1e1e2b;
+  --color-line-strong: #2b2b3d;
+  --color-text: #ececf4;
+  --color-soft: #b4b4c8;
+  --color-muted: #7f7f98;
+  --color-signal: #7c5cff;
+  --color-signal-soft: #a592ff;
+  --color-trace: #35e0d0;
+  --color-warn: #ffb454;
+  --color-danger: #ff5c7a;
+  --color-ok: #4ade9a;
+
+  --animate-trace: trace 3.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  --animate-rise: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-pulse-dot: pulse-dot 1.6s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+
+  @keyframes trace {
+    0% { stroke-dashoffset: 1; opacity: 0; }
+    8% { opacity: 1; }
+    55% { stroke-dashoffset: 0; opacity: 1; }
+    90% { stroke-dashoffset: 0; opacity: 1; }
+    100% { stroke-dashoffset: 0; opacity: 0; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+  @keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+}
+
+:root { color-scheme: dark; }
+
+html, body { background: var(--color-ink); }
+
+body {
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: color-mix(in oklab, var(--color-signal) 45%, transparent); }
+
+:focus-visible {
+  outline: 2px solid var(--color-signal-soft);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* fine dot grid used behind hero + auth art */
+.bg-dots {
+  background-image: radial-gradient(color-mix(in oklab, var(--color-line-strong) 70%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--color-raised) 25%, var(--color-line) 50%, var(--color-raised) 75%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+.scroll-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: var(--color-line-strong); border-radius: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<title>Link not found · LynCut</title>
+<style>
+  :root { --ink:#07070b; --panel:#0d0d14; --line:#2b2b3d; --text:#ececf4; --muted:#8a8aa3; --signal:#7c5cff; --trace:#35e0d0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--ink); color: var(--text); }
+  body {
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 32px 20px; text-align: center; -webkit-font-smoothing: antialiased;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background-image:
+      radial-gradient(520px 320px at 50% 0%, rgba(124,92,255,.22), transparent 70%),
+      radial-gradient(#1e1e2b 1px, transparent 1px);
+    background-size: auto, 22px 22px;
+  }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; letter-spacing: -.01em; color: var(--text); text-decoration: none; margin-bottom: 44px; }
+  main { width: 100%; max-width: 460px; }
+  .strands { display: block; margin: 0 auto; width: 100%; max-width: 340px; height: auto; }
+  .code { display: inline-block; margin-top: -2px; padding: 8px 18px; border: 1px dashed var(--line); border-radius: 999px;
+    font: 15px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  h1 { margin: 28px 0 10px; font-size: 30px; line-height: 1.15; letter-spacing: -.03em; font-weight: 600; }
+  p { margin: 0 auto; max-width: 40ch; color: var(--muted); font-size: 16px; line-height: 1.6; }
+  ul { list-style: none; padding: 0; margin: 22px auto 0; max-width: 36ch; text-align: left; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
+  li { padding: 9px 0 9px 22px; border-top: 1px solid #1e1e2b; position: relative; }
+  li::before { content: ""; position: absolute; left: 2px; top: 17px; width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+  .cta { margin-top: 34px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .btn { display: inline-flex; align-items: center; height: 46px; padding: 0 22px; border-radius: 10px; font-size: 15px; font-weight: 500; text-decoration: none; transition: transform .1s, background .15s; }
+  .btn:active { transform: scale(.98); }
+  .btn.primary { background: var(--signal); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 10px 32px -8px rgba(124,92,255,.85); }
+  .btn.primary:hover { background: #8b6dff; }
+  .btn.ghost { border: 1px solid var(--line); background: var(--panel); color: var(--text); }
+  .btn.ghost:hover { background: #13131c; }
+  a:focus-visible { outline: 2px solid #a592ff; outline-offset: 3px; }
+  footer { margin-top: 56px; font-size: 13px; color: #5d5d75; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+  <a class="brand" href="{{HOME_URL}}" aria-label="LynCut home">
+    <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <defs><linearGradient id="g" x1="4" y1="28" x2="28" y2="4" gradientUnits="userSpaceOnUse"><stop stop-color="#7c5cff"/><stop offset="1" stop-color="#35e0d0"/></linearGradient></defs>
+      <rect x="1" y="1" width="30" height="30" rx="9" fill="#0d0d14" stroke="#2b2b3d"/>
+      <path d="M9 19.5l-1.2 1.2a3.6 3.6 0 005.1 5.1l2.4-2.4" stroke="#a592ff" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M23 12.5l1.2-1.2a3.6 3.6 0 00-5.1-5.1l-2.4 2.4" stroke="#35e0d0" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M8 24L24 8" stroke="url(#g)" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>
+    LynCut
+  </a>
+
+  <main>
+    <svg class="strands" viewBox="0 0 340 96" fill="none" aria-hidden="true">
+      <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="96" gradientUnits="userSpaceOnUse"><stop stop-color="#3a3a52"/><stop offset=".6" stop-color="#7c5cff"/><stop offset="1" stop-color="#2b2b3d"/></linearGradient></defs>
+      <g stroke="url(#s)" stroke-width="1.6" stroke-linecap="round">
+        <path d="M30 0C30 44 170 40 170 78"/><path d="M90 0C90 44 170 40 170 78"/>
+        <path d="M150 0C150 44 170 40 170 78"/><path d="M210 0C210 44 170 40 170 78"/>
+        <path d="M270 0C270 44 170 40 170 78"/><path d="M320 0C320 44 170 40 170 78"/>
+      </g>
+      <path d="M163 85l14 10M177 85l-14 10" stroke="#ff5c7a" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <span class="code">/{{CODE}}</span>
+
+    <h1>This link doesn&rsquo;t go anywhere</h1>
+    <p>We couldn&rsquo;t find a short link at this address.</p>
+    <ul>
+      <li>The code may have a typo. Check the address you were sent.</li>
+      <li>The owner may have paused or deleted the link.</li>
+    </ul>
+
+    {{CTA}}
+  </main>
+
+  <footer>LynCut</footer>
+</body>
+</html>

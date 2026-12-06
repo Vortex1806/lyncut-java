@@ -1,0 +1,154 @@
+# Production stack. Run with:
+#   docker compose -f compose.prod.yaml --env-file .env.production up -d --build
+#
+# compose.yaml stays as the development stack (data stores only, ports on the host,
+# app running via `mvn spring-boot:run`).
+
+x-app-env: &app-env
+  SPRING_PROFILES_ACTIVE: prod
+  DATABASE_URL: jdbc:postgresql://postgres:5432/appdb
+  DATABASE_USER: app
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+  REDIS_URL: redis://redis:6379
+  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  CORS_ORIGINS: ${CORS_ORIGINS:-}
+  FRONTEND_URL: ${FRONTEND_URL:-}
+  BLOCK_PRIVATE_ADDRESSES: "true"
+
+# Every container writes JSON to stdout; without rotation those files grow until the disk is full.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: appdb
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d appdb"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+    logging: *logging
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --maxmemory
+      - 384mb
+      - --maxmemory-policy
+      - noeviction
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+    logging: *logging
+
+  # There is no separate migrate container: the API runs Flyway on startup, and the
+  # worker waits for the API to be healthy before it starts.
+  api:
+    build:
+      context: .
+    init: true
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      PORT: "3000"
+    # Defaults to localhost so nothing is exposed. Set API_BIND=0.0.0.0 in
+    # .env.production only while load testing from another instance.
+    ports:
+      - "${API_BIND:-127.0.0.1}:3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3000/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 60s   # JVM + Flyway start-up is slower than the Node version
+    # Must exceed the drain wait (5 s) plus Spring's graceful-shutdown phase (25 s).
+    stop_grace_period: 40s
+    deploy:
+      resources:
+        limits:
+          memory: 768m
+    logging: *logging
+
+  worker:
+    build:
+      context: .
+    init: true
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      SPRING_PROFILES_ACTIVE: prod,worker
+      SPRING_FLYWAY_ENABLED: "false"   # the API owns migrations
+      WORKER_PORT: "3001"
+      # Stable across container recreation. Without it the hostname is the container id,
+      # which changes and orphans that consumer's pending messages.
+      WORKER_NAME: worker-1
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    healthcheck:
+      # /healthz reports 503 when the consume loop has stalled: catches a hung worker, not just a dead one.
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3001/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    # Up to 5 s for the blocked XREADGROUP to return, plus the final flush.
+    stop_grace_period: 40s
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+    logging: *logging
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    restart: unless-stopped
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+    depends_on:
+      api:
+        condition: service_healthy
+    logging: *logging
+
+volumes:
+  postgres_data:
+  redis_data:

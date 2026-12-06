@@ -1,0 +1,14 @@
+target
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+src/test
+load
+scripts
+test-recovery.sh
+*.md
+.idea
+.vscode
+.DS_Store
