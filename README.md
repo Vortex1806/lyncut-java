@@ -162,6 +162,35 @@ HTTPS by Caddy). Short links are built from the API's host, so it is also the do
 - **Sleeping server:** if the instance is stopped when idle, the app shows a "waking the server up" banner and
   retries until the API answers. A short link opened while the box is down won't open.
 
+## Performance
+
+Redirect hot path (`GET /:code` -> 302), measured with k6 (`lyncut-java/load/redirect.js`) on the production
+box: one EC2 `t3.small` (2 vCPU, 2 GB), whole stack in Docker, **k6 running on the same host** over localhost
+(so Caddy, TLS and network latency are not included, and the load generator competes for the same CPUs).
+JVM warmed up first: a cold first run did about 570 req/s, the same test warm does about 1,460.
+
+| Concurrency | req/s | p50 | p95 | p99 | errors |
+|---|---|---|---|---|---|
+| 5 VUs | 1,020 | 4 ms | 10 ms | 16 ms | 0% |
+| 25 VUs | 1,462 | 14 ms | 33 ms | 50 ms | 0% |
+| 50 VUs | 1,628 | 26 ms | 60 ms | 89 ms | 0% |
+| ramp to 400 VUs | 1,585 (mean) | 89 ms | 287 ms | 441 ms | 0% |
+
+Throughput flattens around 1.6k req/s: the API is CPU-bound on this instance, and past that point extra
+concurrency only adds queueing. Memory stayed under the container limits with no restarts or OOM kills
+(API about 450 MB of 640 MB, worker about 343 MB of 384 MB at peak).
+
+Click accounting: in the 5, 25 and 50 VU runs the recorded visit counts matched the number of completed
+requests exactly (about 250k events). In the 400 VU ramp, where the load generator and the app starve each other
+for the two CPUs, 286,127 of 286,187 visits were recorded (60 short, 0.02%). The consumer group showed zero lag,
+zero pending and no producer errors, so the missing events never reached it: the stream is capped
+(`XADD MAXLEN ~ 100000`) to bound Redis memory, and the unread backlog briefly hit that cap, dropping the oldest
+entries. That is the intended trade-off under overload: delivery from the stream to Postgres is at-least-once, but the
+producer is fire-and-forget, so analytics can shed events rather than slow redirects or exhaust Redis.
+
+Reproduce: `docker run --rm -i --network host -v $PWD/load:/load grafana/k6 run -e BASE=http://127.0.0.1:3000 -e SEED_LINKS=50 -e STEADY=1 -e VUS=25 /load/redirect.js`
+(`SEED_LINKS` stays under the 60 requests/min API rate limit).
+
 ## Troubleshooting
 
 | Symptom | Likely cause |
